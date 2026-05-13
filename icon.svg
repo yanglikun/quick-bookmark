@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4F8DFF"/>
+      <stop offset="100%" stop-color="#165DFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="128" height="128" rx="28" ry="28" fill="url(#bg)"/>
+
+  <g>
+    <!-- 左上：白底 + 链接行 -->
+    <rect x="24" y="24" width="36" height="36" rx="8" fill="#ffffff"/>
+    <circle cx="32" cy="36" r="2.4" fill="#165DFF"/>
+    <rect x="37" y="34.6" width="16" height="2.8" rx="1.4" fill="#165DFF"/>
+    <circle cx="32" cy="46" r="2.4" fill="#165DFF"/>
+    <rect x="37" y="44.6" width="12" height="2.8" rx="1.4" fill="#165DFF"/>
+
+    <!-- 右上 -->
+    <rect x="68" y="24" width="36" height="36" rx="8" fill="#ffffff"/>
+    <circle cx="76" cy="36" r="2.4" fill="#165DFF"/>
+    <rect x="81" y="34.6" width="14" height="2.8" rx="1.4" fill="#165DFF"/>
+    <circle cx="76" cy="46" r="2.4" fill="#165DFF"/>
+    <rect x="81" y="44.6" width="18" height="2.8" rx="1.4" fill="#165DFF"/>
+
+    <!-- 左下 -->
+    <rect x="24" y="68" width="36" height="36" rx="8" fill="#ffffff"/>
+    <circle cx="32" cy="80" r="2.4" fill="#165DFF"/>
+    <rect x="37" y="78.6" width="15" height="2.8" rx="1.4" fill="#165DFF"/>
+    <circle cx="32" cy="90" r="2.4" fill="#165DFF"/>
+    <rect x="37" y="88.6" width="11" height="2.8" rx="1.4" fill="#165DFF"/>
+
+    <!-- 右下：半透明，弱化 -->
+    <rect x="68" y="68" width="36" height="36" rx="8" fill="#ffffff" fill-opacity="0.55"/>
+    <rect x="74" y="84" width="24" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.9"/>
+    <rect x="84" y="74" width="3" height="24" rx="1.5" fill="#ffffff" fill-opacity="0.9"/>
+  </g>
+</svg>

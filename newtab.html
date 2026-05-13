@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>新标签页</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="tabs" id="tabs"></div>
+    <button class="add-tab-btn" id="addTabBtn" title="添加标签">+</button>
+    <div class="hint">提示：选中某个分组后按 Cmd/Ctrl+V 可粘贴链接到该分组</div>
+    <button class="add-tab-btn" id="settingsBtn" title="设置">⚙</button>
+  </header>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask hidden" id="settingsMask">
+    <div class="modal">
+      <h3>设置</h3>
+      <div class="settings-section">
+        <div class="settings-label">数据存储位置</div>
+        <label class="radio">
+          <input type="radio" name="storageMode" value="sync">
+          <div>
+            <div><b>Chrome 账号同步</b></div>
+            <div class="sub">跨设备同步（限制 ~100KB / 单 key 8KB）</div>
+          </div>
+        </label>
+        <label class="radio">
+          <input type="radio" name="storageMode" value="local">
+          <div>
+            <div><b>仅本机</b></div>
+            <div class="sub">不上传到 Google，容量更大（~10MB）</div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="settingsClose" class="primary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="content" id="content"></main>
+
+  <!-- 编辑链接的弹窗 -->
+  <div class="modal-mask hidden" id="modalMask">
+    <div class="modal">
+      <h3 id="modalTitle">编辑链接</h3>
+      <label>名称
+        <input type="text" id="modalName" placeholder="链接名称">
+      </label>
+      <label>网址
+        <input type="text" id="modalUrl" placeholder="https://...">
+      </label>
+      <div class="modal-actions">
+        <button id="modalCancel">取消</button>
+        <button id="modalOk" class="primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

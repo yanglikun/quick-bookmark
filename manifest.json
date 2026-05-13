@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Quicklinks",
+  "version": "1.0.0",
+  "description": "自定义新标签页，支持多标签分组管理书签",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  }
+}
