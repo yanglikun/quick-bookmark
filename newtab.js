@@ -48,6 +48,10 @@ function genId() {
 let state = defaultData();
 let selectedGroupId = null;
 let modalContext = null; // { mode: 'add'|'edit', tabId, groupId, linkId? }
+let draggingGroupId = null;
+let dragOverGroupId = null;
+let dragOverPosition = null;
+let pendingGroupDrag = null;
 
 // ---------- 存储 ----------
 function chromeAreaGet(area, key) {
@@ -236,6 +240,8 @@ function renderGroup(tab, group) {
   el.dataset.groupId = group.id;
   el.tabIndex = 0;
 
+  el.addEventListener("pointerdown", (e) => startGroupPointerDrag(e, tab, group.id));
+
   el.addEventListener("click", (e) => {
     if (e.target.closest("a") || e.target.closest("button") || e.target.closest("input")) return;
     selectedGroupId = group.id;
@@ -313,6 +319,141 @@ function renderGroup(tab, group) {
   el.appendChild(list);
 
   return el;
+}
+
+function shouldIgnoreGroupDrag(target) {
+  return !!target.closest("a, button, input, textarea, [contenteditable='true']");
+}
+
+function startGroupPointerDrag(e, tab, groupId) {
+  if (e.button !== 0 || shouldIgnoreGroupDrag(e.target)) return;
+  pendingGroupDrag = {
+    tab,
+    groupId,
+    startX: e.clientX,
+    startY: e.clientY,
+    active: false,
+  };
+  document.addEventListener("pointermove", handleGroupPointerMove);
+  document.addEventListener("pointerup", handleGroupPointerUp);
+  document.addEventListener("pointercancel", cancelGroupPointerDrag);
+}
+
+function handleGroupPointerMove(e) {
+  if (!pendingGroupDrag) return;
+
+  const movedX = Math.abs(e.clientX - pendingGroupDrag.startX);
+  const movedY = Math.abs(e.clientY - pendingGroupDrag.startY);
+  if (!pendingGroupDrag.active && movedX + movedY < 8) return;
+
+  if (!pendingGroupDrag.active) {
+    pendingGroupDrag.active = true;
+    draggingGroupId = pendingGroupDrag.groupId;
+    selectedGroupId = pendingGroupDrag.groupId;
+    document.body.classList.add("group-drag-active");
+    document
+      .querySelector(`.group[data-group-id="${CSS.escape(draggingGroupId)}"]`)
+      ?.classList.add("dragging");
+  }
+
+  e.preventDefault();
+  updateGroupDragTarget(e.clientX, e.clientY);
+}
+
+async function handleGroupPointerUp(e) {
+  removeGroupPointerListeners();
+
+  if (!pendingGroupDrag) return;
+  const drag = pendingGroupDrag;
+  pendingGroupDrag = null;
+
+  if (!drag.active) return;
+  updateGroupDragTarget(e.clientX, e.clientY);
+
+  let changed = false;
+  if (dragOverGroupId) {
+    const targetIndex = drag.tab.groups.findIndex((g) => g.id === dragOverGroupId);
+    const insertIndex = targetIndex + (dragOverPosition === "after" ? 1 : 0);
+    changed = moveGroupToIndex(drag.tab, drag.groupId, insertIndex);
+  } else if (document.querySelector(".add-group.drag-over")) {
+    changed = moveGroupToIndex(drag.tab, drag.groupId, drag.tab.groups.length);
+  }
+
+  await finishGroupDrag(changed);
+}
+
+function cancelGroupPointerDrag() {
+  removeGroupPointerListeners();
+  pendingGroupDrag = null;
+  finishGroupDrag(false);
+}
+
+function removeGroupPointerListeners() {
+  document.removeEventListener("pointermove", handleGroupPointerMove);
+  document.removeEventListener("pointerup", handleGroupPointerUp);
+  document.removeEventListener("pointercancel", cancelGroupPointerDrag);
+}
+
+function updateGroupDragTarget(clientX, clientY) {
+  clearGroupDragOver();
+
+  const target = document.elementFromPoint(clientX, clientY);
+  const addGroup = target?.closest?.(".add-group");
+  if (addGroup) {
+    addGroup.classList.add("drag-over");
+    return;
+  }
+
+  const groupEl = target?.closest?.(".group");
+  if (!groupEl || groupEl.dataset.groupId === draggingGroupId) return;
+
+  setGroupDragOver(groupEl.dataset.groupId, getDropPosition(groupEl, { clientX, clientY }));
+}
+
+function getDropPosition(el, e) {
+  const rect = el.getBoundingClientRect();
+  return e.clientX > rect.left + rect.width / 2 || e.clientY > rect.top + rect.height / 2 ? "after" : "before";
+}
+
+function setGroupDragOver(groupId, position) {
+  if (dragOverGroupId === groupId && dragOverPosition === position) return;
+  clearGroupDragOver();
+  dragOverGroupId = groupId;
+  dragOverPosition = position;
+  const el = document.querySelector(`.group[data-group-id="${CSS.escape(groupId)}"]`);
+  if (el) el.classList.add(position === "after" ? "drag-over-after" : "drag-over-before");
+}
+
+function clearGroupDragOver() {
+  document.querySelectorAll(".group.drag-over-before, .group.drag-over-after").forEach((el) => {
+    el.classList.remove("drag-over-before", "drag-over-after");
+  });
+  document.querySelectorAll(".add-group.drag-over").forEach((el) => el.classList.remove("drag-over"));
+  dragOverGroupId = null;
+  dragOverPosition = null;
+}
+
+function moveGroupToIndex(tab, groupId, insertIndex) {
+  const currentIndex = tab.groups.findIndex((g) => g.id === groupId);
+  if (currentIndex === -1) return false;
+
+  const [group] = tab.groups.splice(currentIndex, 1);
+  const normalizedIndex = currentIndex < insertIndex ? insertIndex - 1 : insertIndex;
+  const nextIndex = Math.max(0, Math.min(normalizedIndex, tab.groups.length));
+  tab.groups.splice(nextIndex, 0, group);
+
+  return currentIndex !== nextIndex;
+}
+
+async function finishGroupDrag(shouldSave) {
+  const draggedId = draggingGroupId;
+  clearGroupDragOver();
+  draggingGroupId = null;
+  document.body.classList.remove("group-drag-active");
+  document.querySelectorAll(".group.dragging").forEach((el) => el.classList.remove("dragging"));
+  if (draggedId) selectedGroupId = draggedId;
+  if (shouldSave) await save();
+  render();
 }
 
 function renderLink(tab, group, link) {
