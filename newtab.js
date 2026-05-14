@@ -52,6 +52,12 @@ let draggingGroupId = null;
 let dragOverGroupId = null;
 let dragOverPosition = null;
 let pendingGroupDrag = null;
+let draggingLinkId = null;
+let dragOverLinkId = null;
+let dragOverLinkPosition = null;
+let dragOverLinkGroupId = null;
+let pendingLinkDrag = null;
+let suppressNextLinkClickId = null;
 
 // ---------- 存储 ----------
 function chromeAreaGet(area, key) {
@@ -285,6 +291,19 @@ function renderGroup(tab, group) {
   addBtn.addEventListener("click", () => openModal({ mode: "add", tabId: tab.id, groupId: group.id }));
   actions.appendChild(addBtn);
 
+  if (state.tabs.length > 1) {
+    const moveBtn = document.createElement("button");
+    moveBtn.className = "icon-btn";
+    moveBtn.textContent = "→";
+    moveBtn.title = "移动到其他标签";
+    moveBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openMoveGroupMenu(moveBtn, tab, group);
+    });
+    actions.appendChild(moveBtn);
+  }
+
   const delBtn = document.createElement("button");
   delBtn.className = "icon-btn danger";
   delBtn.textContent = "🗑";
@@ -319,6 +338,73 @@ function renderGroup(tab, group) {
   el.appendChild(list);
 
   return el;
+}
+
+function openMoveGroupMenu(anchorEl, sourceTab, group) {
+  closeMoveGroupMenu();
+
+  const menu = document.createElement("div");
+  menu.className = "move-menu";
+  menu.id = "moveGroupMenu";
+
+  const title = document.createElement("div");
+  title.className = "move-menu-title";
+  title.textContent = "移动到标签";
+  menu.appendChild(title);
+
+  state.tabs
+    .filter((t) => t.id !== sourceTab.id)
+    .forEach((t) => {
+      const item = document.createElement("div");
+      item.className = "move-menu-item";
+      item.textContent = t.name;
+      item.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        moveGroupToTab(sourceTab, t, group.id);
+        closeMoveGroupMenu();
+        await save();
+        render();
+      });
+      menu.appendChild(item);
+    });
+
+  document.body.appendChild(menu);
+
+  const rect = anchorEl.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  let left = rect.left;
+  if (left + menuRect.width > window.innerWidth - 8) {
+    left = Math.max(8, window.innerWidth - menuRect.width - 8);
+  }
+  menu.style.top = `${rect.bottom + 4}px`;
+  menu.style.left = `${left}px`;
+
+  setTimeout(() => {
+    document.addEventListener("click", closeMoveGroupMenuOnOutside);
+    document.addEventListener("keydown", closeMoveGroupMenuOnEsc);
+  }, 0);
+}
+
+function closeMoveGroupMenu() {
+  document.getElementById("moveGroupMenu")?.remove();
+  document.removeEventListener("click", closeMoveGroupMenuOnOutside);
+  document.removeEventListener("keydown", closeMoveGroupMenuOnEsc);
+}
+
+function closeMoveGroupMenuOnOutside(e) {
+  if (!e.target.closest("#moveGroupMenu")) closeMoveGroupMenu();
+}
+
+function closeMoveGroupMenuOnEsc(e) {
+  if (e.key === "Escape") closeMoveGroupMenu();
+}
+
+function moveGroupToTab(sourceTab, targetTab, groupId) {
+  const idx = sourceTab.groups.findIndex((g) => g.id === groupId);
+  if (idx === -1) return;
+  const [group] = sourceTab.groups.splice(idx, 1);
+  targetTab.groups.push(group);
+  if (selectedGroupId === groupId) selectedGroupId = null;
 }
 
 function shouldIgnoreGroupDrag(target) {
@@ -459,10 +545,21 @@ async function finishGroupDrag(shouldSave) {
 function renderLink(tab, group, link) {
   const item = document.createElement("div");
   item.className = "link-item";
+  item.dataset.linkId = link.id;
+
+  item.addEventListener("pointerdown", (e) => startLinkPointerDrag(e, group, link.id));
+  item.addEventListener("dragstart", (e) => e.preventDefault());
+  item.addEventListener("click", (e) => {
+    if (!item.dataset.dragged) return;
+    e.preventDefault();
+    e.stopPropagation();
+    delete item.dataset.dragged;
+  });
 
   const favicon = document.createElement("img");
   favicon.className = "favicon";
   favicon.src = getFaviconUrl(link.url);
+  favicon.draggable = false;
   favicon.onerror = () => {
     favicon.style.visibility = "hidden";
   };
@@ -472,8 +569,15 @@ function renderLink(tab, group, link) {
   a.href = link.url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
+  a.draggable = false;
   a.textContent = link.name || link.url;
   a.title = link.url;
+  a.addEventListener("click", (e) => {
+    if (suppressNextLinkClickId !== link.id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    suppressNextLinkClickId = null;
+  });
   item.appendChild(a);
 
   const actions = document.createElement("div");
@@ -505,6 +609,205 @@ function renderLink(tab, group, link) {
 
   item.appendChild(actions);
   return item;
+}
+
+function shouldIgnoreLinkDrag(target) {
+  return !!target.closest("button, input, textarea, [contenteditable='true']");
+}
+
+function startLinkPointerDrag(e, group, linkId) {
+  if (e.button !== 0 || shouldIgnoreLinkDrag(e.target)) return;
+  e.stopPropagation();
+  pendingLinkDrag = {
+    group,
+    linkId,
+    startX: e.clientX,
+    startY: e.clientY,
+    active: false,
+  };
+  document.addEventListener("pointermove", handleLinkPointerMove);
+  document.addEventListener("pointerup", handleLinkPointerUp);
+  document.addEventListener("pointercancel", cancelLinkPointerDrag);
+}
+
+function handleLinkPointerMove(e) {
+  if (!pendingLinkDrag) return;
+
+  const movedX = Math.abs(e.clientX - pendingLinkDrag.startX);
+  const movedY = Math.abs(e.clientY - pendingLinkDrag.startY);
+  if (!pendingLinkDrag.active && movedX + movedY < 8) return;
+
+  if (!pendingLinkDrag.active) {
+    pendingLinkDrag.active = true;
+    draggingLinkId = pendingLinkDrag.linkId;
+    document.body.classList.add("link-drag-active");
+    document
+      .querySelector(`.link-item[data-link-id="${CSS.escape(draggingLinkId)}"]`)
+      ?.classList.add("dragging");
+  }
+
+  e.preventDefault();
+  updateLinkDragTarget(e.clientX, e.clientY);
+}
+
+async function handleLinkPointerUp(e) {
+  removeLinkPointerListeners();
+
+  if (!pendingLinkDrag) return;
+  const drag = pendingLinkDrag;
+  pendingLinkDrag = null;
+
+  if (!drag.active) return;
+  updateLinkDragTarget(e.clientX, e.clientY);
+
+  let changed = false;
+  if (dragOverLinkGroupId) {
+    const tab = getActiveTab();
+    const targetGroup = tab?.groups.find((g) => g.id === dragOverLinkGroupId);
+    if (targetGroup) {
+      let insertIndex;
+      if (dragOverLinkId) {
+        const targetIndex = targetGroup.links.findIndex((l) => l.id === dragOverLinkId);
+        insertIndex = targetIndex + (dragOverLinkPosition === "after" ? 1 : 0);
+      } else {
+        insertIndex = targetGroup.links.length;
+      }
+      changed = moveLinkBetweenGroups(drag.group, targetGroup, drag.linkId, insertIndex);
+    }
+  }
+
+  await finishLinkDrag(changed, drag.linkId);
+}
+
+function cancelLinkPointerDrag() {
+  removeLinkPointerListeners();
+  pendingLinkDrag = null;
+  finishLinkDrag(false);
+}
+
+function removeLinkPointerListeners() {
+  document.removeEventListener("pointermove", handleLinkPointerMove);
+  document.removeEventListener("pointerup", handleLinkPointerUp);
+  document.removeEventListener("pointercancel", cancelLinkPointerDrag);
+}
+
+function updateLinkDragTarget(clientX, clientY) {
+  clearLinkDragOver();
+
+  const targetEl = document.elementFromPoint(clientX, clientY);
+  if (!targetEl) return;
+
+  // 找目标 link-list：直接命中，或命中分组卡时取它的 link-list
+  let targetList = targetEl.closest?.(".link-list");
+  if (!targetList) {
+    const groupEl = targetEl.closest?.(".group");
+    if (groupEl) targetList = groupEl.querySelector(".link-list");
+  }
+  if (!targetList) return;
+
+  const targetGroupEl = targetList.closest(".group");
+  if (!targetGroupEl) return;
+  const targetGroupId = targetGroupEl.dataset.groupId;
+
+  const linkItems = [...targetList.querySelectorAll(".link-item")].filter(
+    (el) => el.dataset.linkId !== draggingLinkId
+  );
+
+  // 空列表：整组高亮，落到末尾
+  if (linkItems.length === 0) {
+    setLinkDragOverEmpty(targetGroupId, targetList);
+    return;
+  }
+
+  const firstItem = linkItems[0];
+  const lastItem = linkItems[linkItems.length - 1];
+  if (clientY < firstItem.getBoundingClientRect().top) {
+    setLinkDragOver(targetGroupId, firstItem.dataset.linkId, "before");
+    return;
+  }
+
+  for (const linkEl of linkItems) {
+    const rect = linkEl.getBoundingClientRect();
+    if (clientY <= rect.top + rect.height / 2) {
+      setLinkDragOver(targetGroupId, linkEl.dataset.linkId, "before");
+      return;
+    }
+  }
+
+  setLinkDragOver(targetGroupId, lastItem.dataset.linkId, "after");
+}
+
+function setLinkDragOver(groupId, linkId, position) {
+  if (
+    dragOverLinkGroupId === groupId &&
+    dragOverLinkId === linkId &&
+    dragOverLinkPosition === position
+  )
+    return;
+  clearLinkDragOver();
+  dragOverLinkGroupId = groupId;
+  dragOverLinkId = linkId;
+  dragOverLinkPosition = position;
+  const el = document.querySelector(`.link-item[data-link-id="${CSS.escape(linkId)}"]`);
+  if (el) el.classList.add(position === "after" ? "drag-over-after" : "drag-over-before");
+}
+
+function setLinkDragOverEmpty(groupId, listEl) {
+  if (dragOverLinkGroupId === groupId && !dragOverLinkId) return;
+  clearLinkDragOver();
+  dragOverLinkGroupId = groupId;
+  dragOverLinkId = null;
+  dragOverLinkPosition = null;
+  listEl.classList.add("drag-over-empty");
+}
+
+function clearLinkDragOver() {
+  document.querySelectorAll(".link-item.drag-over-before, .link-item.drag-over-after").forEach((el) => {
+    el.classList.remove("drag-over-before", "drag-over-after");
+  });
+  document.querySelectorAll(".link-list.drag-over-empty").forEach((el) => {
+    el.classList.remove("drag-over-empty");
+  });
+  dragOverLinkGroupId = null;
+  dragOverLinkId = null;
+  dragOverLinkPosition = null;
+}
+
+function moveLinkBetweenGroups(sourceGroup, targetGroup, linkId, insertIndex) {
+  const currentIndex = sourceGroup.links.findIndex((l) => l.id === linkId);
+  if (currentIndex === -1) return false;
+
+  const [link] = sourceGroup.links.splice(currentIndex, 1);
+
+  if (sourceGroup === targetGroup) {
+    const normalized = currentIndex < insertIndex ? insertIndex - 1 : insertIndex;
+    const nextIndex = Math.max(0, Math.min(normalized, targetGroup.links.length));
+    targetGroup.links.splice(nextIndex, 0, link);
+    return currentIndex !== nextIndex;
+  }
+
+  const nextIndex = Math.max(0, Math.min(insertIndex, targetGroup.links.length));
+  targetGroup.links.splice(nextIndex, 0, link);
+  return true;
+}
+
+async function finishLinkDrag(shouldSave, linkIdToSuppress = null) {
+  const draggedId = draggingLinkId;
+  clearLinkDragOver();
+  draggingLinkId = null;
+  document.body.classList.remove("link-drag-active");
+  document.querySelectorAll(".link-item.dragging").forEach((el) => {
+    el.classList.remove("dragging");
+    if (draggedId && el.dataset.linkId === draggedId) el.dataset.dragged = "true";
+  });
+  if (linkIdToSuppress) {
+    suppressNextLinkClickId = linkIdToSuppress;
+    setTimeout(() => {
+      if (suppressNextLinkClickId === linkIdToSuppress) suppressNextLinkClickId = null;
+    }, 0);
+  }
+  if (shouldSave) await save();
+  render();
 }
 
 function getFaviconUrl(url) {
