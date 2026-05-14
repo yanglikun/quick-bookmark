@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>quick-bookmark — 自定义新标签页扩展</title>
+  <meta name="description" content="一个仿 Speed Dial 风格的 Chrome 新标签页扩展：多标签 / 分组 / 拖拽排序 / 跨组与跨标签移动。">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      color: #1d2129;
+      background: #f7f8fa;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+    header { text-align: center; padding: 32px 0 48px; }
+    h1 {
+      font-size: 48px;
+      margin: 0 0 12px;
+      background: linear-gradient(135deg, #165dff, #722ed1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tagline { font-size: 18px; color: #4e5969; margin: 0 0 24px; }
+    .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 12px;
+      background: #fff; border: 1px solid #e5e6eb;
+      font-size: 12px; color: #4e5969; text-decoration: none;
+    }
+    .badge:hover { border-color: #165dff; color: #165dff; }
+
+    .cta { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 10px 22px; border-radius: 8px;
+      font-size: 14px; font-weight: 500; text-decoration: none;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-primary { background: #165dff; color: #fff; }
+    .btn-primary:hover { background: #0e42d2; }
+    .btn-ghost { background: #fff; color: #1d2129; border: 1px solid #e5e6eb; }
+    .btn-ghost:hover { border-color: #165dff; color: #165dff; }
+    .btn:active { transform: translateY(1px); }
+
+    section { background: #fff; border-radius: 12px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    h2 { font-size: 22px; margin: 0 0 16px; }
+    h3 { font-size: 16px; margin: 16px 0 8px; }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .feature {
+      padding: 18px;
+      background: #f7f8fa;
+      border-radius: 10px;
+      border: 1px solid #f2f3f5;
+    }
+    .feature-icon { font-size: 22px; margin-bottom: 8px; }
+    .feature-title { font-weight: 600; margin-bottom: 4px; }
+    .feature-desc { font-size: 13px; color: #4e5969; margin: 0; }
+
+    ol, ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    code, pre {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    code { background: #f2f3f5; padding: 2px 6px; border-radius: 4px; }
+    pre { background: #1d2129; color: #f7f8fa; padding: 16px; border-radius: 8px; overflow-x: auto; }
+    pre code { background: transparent; padding: 0; color: inherit; }
+
+    footer { text-align: center; color: #86909c; font-size: 13px; margin-top: 40px; }
+    footer a { color: #86909c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>quick-bookmark</h1>
+      <p class="tagline">Chrome 新标签页 · 多标签 · 分组 · 全拖拽</p>
+      <div class="badges">
+        <a class="badge" href="https://github.com/yanglikun/quick-bookmark">GitHub</a>
+        <span class="badge">Manifest V3</span>
+        <span class="badge">仅本地存储 · 无追踪</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/yanglikun/quick-bookmark#安装开发模式">安装扩展</a>
+        <a class="btn btn-ghost" href="https://github.com/yanglikun/quick-bookmark">查看源码</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>功能特性</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">🗂</div>
+          <div class="feature-title">多标签 + 分组</div>
+          <p class="feature-desc">顶部任意创建标签，每个标签下若干分组，组织你的常用书签。</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🎯</div>
+          <div class="feature-title">全拖拽体验</div>
+          <p class="feature-desc">分组卡片可拖动排序，链接可在分组内或跨分组拖动。</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">↗</div>
+          <div class="feature-title">跨标签移动</div>
+          <p class="feature-desc">分组头部一键弹出菜单，把整个分组连同链接搬到其他标签。</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📋</div>
+          <div class="feature-title">粘贴即添加</div>
+          <p class="feature-desc">选中分组后 Cmd/Ctrl+V，自动识别 URL，多行批量。</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">☁️</div>
+          <div class="feature-title">本地或账号同步</div>
+          <p class="feature-desc">默认仅本机 storage.local，可一键切换 storage.sync 跨设备同步。</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title">零权限滥用</div>
+          <p class="feature-desc">仅申请 storage 权限，不上传任何数据，源码完全开放。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>安装</h2>
+      <h3>开发模式（即时可用）</h3>
+      <ol>
+        <li>下载源码：<code>git clone https://github.com/yanglikun/quick-bookmark.git</code></li>
+        <li>打开 Chrome，访问 <code>chrome://extensions/</code></li>
+        <li>右上角开启「开发者模式」</li>
+        <li>点击「加载已解压的扩展程序」，选择项目目录</li>
+        <li>打开新标签页即可看到</li>
+      </ol>
+      <h3>Chrome 商店</h3>
+      <p style="color: #86909c;">即将上架。</p>
+    </section>
+
+    <section>
+      <h2>使用提示</h2>
+      <ul>
+        <li><strong>添加链接</strong>：选中分组（边框变蓝），<code>Cmd/Ctrl + V</code> 粘贴 URL；或点分组右上角 <code>+</code></li>
+        <li><strong>重命名分组</strong>：单击分组标题，回车或失焦保存</li>
+        <li><strong>重命名标签</strong>：双击顶部标签名</li>
+        <li><strong>拖动排序</strong>：按住分组卡或链接行拖动到目标位置</li>
+        <li><strong>跨组移动</strong>：直接把链接拖到其他分组，蓝色高亮提示落点</li>
+        <li><strong>跨标签移动</strong>：分组头部 <code>→</code> 按钮 → 选目标标签</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>MIT License · <a href="https://github.com/yanglikun/quick-bookmark">github.com/yanglikun/quick-bookmark</a></p>
+    </footer>
+  </div>
+</body>
+</html>
