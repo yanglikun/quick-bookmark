@@ -93,7 +93,7 @@ const storage = {
       try {
         await chromeAreaSet(area, STORAGE_KEY, data);
       } catch (e) {
-        console.warn("[Quicklinks] 保存失败，回退 local：", e.message);
+        console.warn("[quick-bookmark] 保存失败，回退 local：", e.message);
         if (chrome?.storage?.local && area !== chrome.storage.local) {
           await chromeAreaSet(chrome.storage.local, STORAGE_KEY, data);
         }
