@@ -34,6 +34,15 @@
           </div>
         </label>
       </div>
+      <div class="settings-section">
+        <div class="settings-label">数据备份</div>
+        <div class="backup-row">
+          <button id="exportBtn">导出 JSON</button>
+          <button id="importBtn">导入 JSON</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="sub">导出当前所有标签、分组、链接为 JSON 文件；导入会询问是合并还是覆盖。</div>
+      </div>
       <div class="modal-actions">
         <button id="settingsClose" class="primary">关闭</button>
       </div>

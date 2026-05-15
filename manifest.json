@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "quick-bookmark",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "自定义新标签页，支持多标签分组管理书签",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

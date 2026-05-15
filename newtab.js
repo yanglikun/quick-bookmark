@@ -944,6 +944,11 @@ function closeSettings() {
 }
 document.getElementById("settingsBtn").addEventListener("click", openSettings);
 document.getElementById("settingsClose").addEventListener("click", closeSettings);
+document.getElementById("exportBtn").addEventListener("click", exportData);
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", handleImportFile);
 document.getElementById("settingsMask").addEventListener("click", (e) => {
   if (e.target.id === "settingsMask") closeSettings();
 });
@@ -963,6 +968,146 @@ document.querySelectorAll('input[name="storageMode"]').forEach((r) => {
     }
   });
 });
+
+// ---------- 导入 / 导出 ----------
+function exportData() {
+  const payload = {
+    type: "quick-bookmark-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: state,
+  };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `quick-bookmark-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function handleImportFile(e) {
+  const file = e.target.files?.[0];
+  e.target.value = ""; // 允许下次选同一文件
+  if (!file) return;
+
+  let payload;
+  try {
+    const text = await file.text();
+    payload = JSON.parse(text);
+  } catch (err) {
+    alert("文件解析失败：不是合法的 JSON。");
+    return;
+  }
+
+  // 兼容两种格式：1) 带壳 { type, version, data }  2) 裸 { activeTabId, tabs }
+  const incoming = payload?.data && payload?.tabs == null ? payload.data : payload;
+  if (!incoming || !Array.isArray(incoming.tabs)) {
+    alert("文件格式不正确：缺少 tabs 数组。");
+    return;
+  }
+
+  const tabCount = incoming.tabs.length;
+  const groupCount = incoming.tabs.reduce((s, t) => s + (t.groups?.length || 0), 0);
+  const linkCount = incoming.tabs.reduce(
+    (s, t) => s + (t.groups?.reduce((g, gp) => g + (gp.links?.length || 0), 0) || 0),
+    0
+  );
+
+  const choice = prompt(
+    `检测到 ${tabCount} 个标签 / ${groupCount} 个分组 / ${linkCount} 个链接。\n\n输入：\n  merge — 合并到当前数据（按标签名匹配，分组与链接追加）\n  replace — 完全覆盖当前所有数据\n  取消或留空 — 不导入`,
+    "merge"
+  );
+  if (!choice) return;
+  const mode = choice.trim().toLowerCase();
+  if (mode !== "merge" && mode !== "replace") {
+    alert(`未知模式：${choice}`);
+    return;
+  }
+
+  if (mode === "replace") {
+    if (!confirm("⚠️ 将覆盖当前全部数据，无法撤销。确定继续？")) return;
+    state = normalizeImported(incoming);
+  } else {
+    state = mergeImported(state, incoming);
+  }
+
+  await save();
+  render();
+  closeSettings();
+  alert(`✅ 导入完成（${mode}）`);
+}
+
+function normalizeImported(data) {
+  // 给所有 id 一份保险：缺失或重复时重新生成
+  const seen = new Set();
+  const ensureId = (obj) => {
+    if (!obj.id || seen.has(obj.id)) obj.id = genId();
+    seen.add(obj.id);
+  };
+  const tabs = (data.tabs || []).map((t) => {
+    const tab = { id: t.id, name: t.name || "未命名", groups: [] };
+    ensureId(tab);
+    tab.groups = (t.groups || []).map((g) => {
+      const group = { id: g.id, name: g.name || "未命名分组", links: [] };
+      ensureId(group);
+      group.links = (g.links || [])
+        .filter((l) => l && typeof l.url === "string")
+        .map((l) => {
+          const link = { id: l.id, name: l.name || l.url, url: l.url };
+          ensureId(link);
+          return link;
+        });
+      return group;
+    });
+    return tab;
+  });
+  if (tabs.length === 0) return defaultData();
+  const activeTabId =
+    tabs.find((t) => t.id === data.activeTabId)?.id || tabs[0].id;
+  return { activeTabId, tabs };
+}
+
+function mergeImported(current, incoming) {
+  const normalized = normalizeImported(incoming);
+  const merged = {
+    activeTabId: current.activeTabId,
+    tabs: current.tabs.map((t) => ({
+      id: t.id,
+      name: t.name,
+      groups: t.groups.map((g) => ({ id: g.id, name: g.name, links: g.links.slice() })),
+    })),
+  };
+
+  normalized.tabs.forEach((srcTab) => {
+    let dstTab = merged.tabs.find((t) => t.name === srcTab.name);
+    if (!dstTab) {
+      dstTab = { id: genId(), name: srcTab.name, groups: [] };
+      merged.tabs.push(dstTab);
+    }
+    srcTab.groups.forEach((srcGroup) => {
+      let dstGroup = dstTab.groups.find((g) => g.name === srcGroup.name);
+      if (!dstGroup) {
+        dstGroup = { id: genId(), name: srcGroup.name, links: [] };
+        dstTab.groups.push(dstGroup);
+      }
+      srcGroup.links.forEach((srcLink) => {
+        const exists = dstGroup.links.some(
+          (l) => l.url === srcLink.url && (l.name || "") === (srcLink.name || "")
+        );
+        if (!exists) {
+          dstGroup.links.push({ id: genId(), name: srcLink.name, url: srcLink.url });
+        }
+      });
+    });
+  });
+
+  return merged;
+}
 
 document.getElementById("modalOk").addEventListener("click", submitModal);
 document.getElementById("modalCancel").addEventListener("click", closeModal);
