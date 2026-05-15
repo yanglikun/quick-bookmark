@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>screenshot-3 — 跨标签移动</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html, body { width: 1280px; height: 800px; }
+  .stage { width: 1280px; height: 800px; }
+  .content { grid-template-columns: repeat(3, 1fr); padding: 32px 40px; gap: 20px; }
+  .group { padding: 22px 24px; }
+  .group-name { font-size: 18px; }
+  .link-item { font-size: 15px; padding: 8px 10px; }
+  .group-actions span.highlight { background: #165dff; color: #fff; }
+
+  .menu {
+    position: absolute;
+    min-width: 180px;
+    background: #fff;
+    border: 1px solid #e5e6eb;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    padding: 6px;
+    z-index: 10;
+  }
+  .menu-title { padding: 8px 12px; font-size: 12px; color: #86909c; border-bottom: 1px solid #f2f3f5; margin-bottom: 2px; }
+  .menu-item { padding: 10px 12px; font-size: 14px; color: #1d2129; border-radius: 6px; cursor: pointer; }
+  .menu-item:hover, .menu-item.hover { background: #f2f3ff; color: #165dff; }
+
+  .hint {
+    position: absolute;
+    background: #165dff; color: #fff;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 6px 20px rgba(22, 93, 255, 0.35);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="tabs">
+    <div class="tab active">主页</div>
+    <div class="tab">工作</div>
+    <div class="tab">学习</div>
+    <div class="tab-add">+</div>
+  </div>
+  <div class="content">
+    <div class="group">
+      <div class="group-header">
+        <div class="group-name">常用</div>
+        <div class="group-actions"><span>+</span><span>→</span><span>🗑</span></div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon gmail"></div>Gmail</div>
+        <div class="link-item"><div class="favicon gh"></div>GitHub</div>
+        <div class="link-item"><div class="favicon calendar"></div>Calendar</div>
+        <div class="link-item"><div class="favicon youtube"></div>YouTube</div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="group-header">
+        <div class="group-name">工具</div>
+        <div class="group-actions">
+          <span>+</span>
+          <span class="highlight">→</span>
+          <span>🗑</span>
+        </div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon figma"></div>Figma</div>
+        <div class="link-item"><div class="favicon gpt"></div>ChatGPT</div>
+        <div class="link-item"><div class="favicon claude"></div>Claude</div>
+        <div class="link-item"><div class="favicon notion"></div>Notion</div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="group-header">
+        <div class="group-name">阅读</div>
+        <div class="group-actions"><span>+</span><span>→</span><span>🗑</span></div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon hn"></div>Hacker News</div>
+        <div class="link-item"><div class="favicon medium"></div>Medium</div>
+        <div class="link-item"><div class="favicon pocket"></div>Pocket</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹出菜单 -->
+  <div class="menu" style="left: 760px; top: 152px;">
+    <div class="menu-title">移动到标签</div>
+    <div class="menu-item hover">工作</div>
+    <div class="menu-item">学习</div>
+  </div>
+
+  <div class="hint" style="left: 50%; top: 700px; transform: translateX(-50%);">
+    ↗ 整个分组一键搬到其他标签
+  </div>
+</div>
+</body>
+</html>

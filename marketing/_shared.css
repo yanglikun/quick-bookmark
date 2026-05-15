@@ -1,0 +1,67 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  color: #1d2129;
+  background: #f7f8fa;
+  overflow: hidden;
+}
+.stage { position: relative; overflow: hidden; }
+
+/* Tabs */
+.tabs { display: flex; align-items: center; gap: 8px; padding: 16px 24px 0; }
+.tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 8px;
+  background: #fff; border: 1px solid #e5e6eb;
+  font-size: 14px; color: #4e5969; cursor: pointer;
+}
+.tab.active { border-color: #165dff; color: #165dff; background: #fff; }
+.tab-add {
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1px dashed #c9cdd4; color: #86909c; font-size: 18px;
+}
+
+/* Content */
+.content {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  padding: 24px;
+}
+.group {
+  background: #fff; border-radius: 12px; padding: 18px 20px;
+  border: 1px solid #f2f3f5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+.group.selected { border-color: #165dff; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.15); }
+.group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.group-name { font-weight: 600; font-size: 16px; color: #1d2129; }
+.group-actions { display: flex; gap: 4px; color: #86909c; font-size: 14px; }
+.group-actions span { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+
+.link-list { display: flex; flex-direction: column; gap: 4px; }
+.link-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 6px;
+  font-size: 14px; color: #1d2129;
+}
+.link-item .favicon {
+  width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(135deg, #c6d4ff, #e0d4ff);
+}
+.link-item .favicon.gh { background: #24292f; }
+.link-item .favicon.gmail { background: linear-gradient(135deg, #ea4335, #fbbc04); }
+.link-item .favicon.figma { background: linear-gradient(135deg, #f24e1e, #a259ff); }
+.link-item .favicon.gpt { background: #19c37d; }
+.link-item .favicon.claude { background: #d97757; }
+.link-item .favicon.notion { background: #000; }
+.link-item .favicon.linear { background: #5e6ad2; }
+.link-item .favicon.hn { background: #ff6600; }
+.link-item .favicon.medium { background: #000; }
+.link-item .favicon.excalidraw { background: linear-gradient(135deg, #6965db, #a5b1f8); }
+.link-item .favicon.pocket { background: #ef4056; }
+.link-item .favicon.youtube { background: #ff0000; }
+.link-item .favicon.twitter { background: #1da1f2; }
+.link-item .favicon.calendar { background: linear-gradient(135deg, #4285f4, #34a853); }
+.link-item .favicon.slack { background: linear-gradient(135deg, #e01e5a, #ecb22e); }

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>promo-large 1400x560</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1400px; height: 560px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  .stage {
+    width: 1400px; height: 560px;
+    background: linear-gradient(120deg, #0d3d99 0%, #165dff 40%, #722ed1 100%);
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    display: grid;
+    grid-template-columns: 540px 1fr;
+    align-items: center;
+  }
+  .stage::before {
+    content: ''; position: absolute;
+    width: 600px; height: 600px;
+    right: -150px; top: -150px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 65%);
+    border-radius: 50%;
+  }
+
+  .left { padding: 0 0 0 64px; z-index: 2; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+  .logo-icon {
+    width: 24px; height: 24px; background: #fff; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .logo-text { font-size: 13px; font-weight: 600; }
+
+  h1 {
+    font-size: 54px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  h1 .accent {
+    background: linear-gradient(90deg, #ffe27a, #ffaa5e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .features { display: flex; flex-wrap: wrap; gap: 10px; }
+  .feat {
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* 浏览器框 + 内部 UI */
+  .right { padding-right: 48px; z-index: 2; display: flex; justify-content: center; }
+  .browser {
+    width: 720px; height: 440px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    transform: rotate(-1.5deg);
+  }
+  .browser-bar {
+    height: 36px; background: #f2f3f5; display: flex; align-items: center; gap: 6px;
+    padding: 0 12px; border-bottom: 1px solid #e5e6eb;
+  }
+  .browser-bar .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .browser-bar .red { background: #ff5f57; }
+  .browser-bar .yellow { background: #febc2e; }
+  .browser-bar .green { background: #28c840; }
+  .browser-bar .url {
+    margin-left: 12px; flex: 1; height: 22px; background: #fff; border-radius: 6px;
+    border: 1px solid #e5e6eb; display: flex; align-items: center; padding: 0 10px;
+    font-size: 11px; color: #86909c;
+  }
+  .browser-body { padding: 14px; background: #f7f8fa; height: calc(100% - 36px); }
+  .b-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .b-tab {
+    padding: 5px 12px; border-radius: 6px; font-size: 11px;
+    background: #fff; border: 1px solid #e5e6eb; color: #4e5969;
+  }
+  .b-tab.active { border-color: #165dff; color: #165dff; }
+  .b-content { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .b-group {
+    background: #fff; border-radius: 8px; padding: 12px 14px;
+    border: 1px solid #f2f3f5;
+  }
+  .b-group.sel { border-color: #165dff; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.12); }
+  .b-gname { font-size: 12px; font-weight: 600; margin-bottom: 8px; color: #1d2129; }
+  .b-link {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; padding: 3px 4px; color: #1d2129;
+  }
+  .b-fav {
+    width: 10px; height: 10px; border-radius: 2px;
+    background: linear-gradient(135deg, #c6d4ff, #e0d4ff);
+    flex-shrink: 0;
+  }
+  .b-fav.gh { background: #24292f; }
+  .b-fav.figma { background: linear-gradient(135deg, #f24e1e, #a259ff); }
+  .b-fav.gpt { background: #19c37d; }
+  .b-fav.claude { background: #d97757; }
+  .b-fav.notion { background: #000; }
+  .b-fav.gmail { background: linear-gradient(135deg, #ea4335, #fbbc04); }
+  .b-fav.hn { background: #ff6600; }
+  .b-fav.medium { background: #000; }
+  .b-fav.cal { background: linear-gradient(135deg, #4285f4, #34a853); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="left">
+    <div class="logo"><div class="logo-icon">🔖</div><div class="logo-text">quick-bookmark</div></div>
+    <h1>把书签<br>变得 <span class="accent">优雅又顺手</span></h1>
+    <div class="sub">多标签 · 分组管理 · 链接 / 分组全拖拽 · 跨标签一键移动<br>替换 Chrome 新标签页，从此打开浏览器就高效</div>
+    <div class="features">
+      <div class="feat">📑 多标签 + 分组</div>
+      <div class="feat">🎯 全拖拽</div>
+      <div class="feat">↗ 跨标签移动</div>
+      <div class="feat">📋 粘贴即添加</div>
+      <div class="feat">☁️ 账号同步</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="browser">
+      <div class="browser-bar">
+        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+        <div class="url">chrome://newtab</div>
+      </div>
+      <div class="browser-body">
+        <div class="b-tabs">
+          <div class="b-tab active">主页</div>
+          <div class="b-tab">工作</div>
+          <div class="b-tab">学习</div>
+        </div>
+        <div class="b-content">
+          <div class="b-group">
+            <div class="b-gname">常用</div>
+            <div class="b-link"><div class="b-fav gmail"></div>Gmail</div>
+            <div class="b-link"><div class="b-fav gh"></div>GitHub</div>
+            <div class="b-link"><div class="b-fav cal"></div>Calendar</div>
+            <div class="b-link"><div class="b-fav"></div>YouTube</div>
+          </div>
+          <div class="b-group sel">
+            <div class="b-gname">工具</div>
+            <div class="b-link"><div class="b-fav figma"></div>Figma</div>
+            <div class="b-link"><div class="b-fav gpt"></div>ChatGPT</div>
+            <div class="b-link"><div class="b-fav claude"></div>Claude</div>
+            <div class="b-link"><div class="b-fav notion"></div>Notion</div>
+          </div>
+          <div class="b-group">
+            <div class="b-gname">阅读</div>
+            <div class="b-link"><div class="b-fav hn"></div>Hacker News</div>
+            <div class="b-link"><div class="b-fav medium"></div>Medium</div>
+            <div class="b-link"><div class="b-fav"></div>少数派</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

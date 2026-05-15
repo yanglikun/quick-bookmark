@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>screenshot-1</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html, body { width: 1280px; height: 800px; }
+  .stage { width: 1280px; height: 800px; }
+  .content { grid-template-columns: repeat(3, 1fr); padding: 32px 40px; gap: 20px; }
+  .group { padding: 22px 24px; }
+  .group-name { font-size: 18px; }
+  .link-item { font-size: 15px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="tabs">
+    <div class="tab active">主页</div>
+    <div class="tab">工作</div>
+    <div class="tab">学习</div>
+    <div class="tab-add">+</div>
+  </div>
+  <div class="content">
+    <div class="group">
+      <div class="group-header">
+        <div class="group-name">常用</div>
+        <div class="group-actions"><span>+</span><span>→</span><span>🗑</span></div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon gmail"></div>Gmail</div>
+        <div class="link-item"><div class="favicon gh"></div>GitHub</div>
+        <div class="link-item"><div class="favicon calendar"></div>Google Calendar</div>
+        <div class="link-item"><div class="favicon youtube"></div>YouTube</div>
+        <div class="link-item"><div class="favicon twitter"></div>Twitter</div>
+      </div>
+    </div>
+    <div class="group selected">
+      <div class="group-header">
+        <div class="group-name">工具</div>
+        <div class="group-actions"><span>+</span><span>→</span><span>🗑</span></div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon figma"></div>Figma</div>
+        <div class="link-item"><div class="favicon gpt"></div>ChatGPT</div>
+        <div class="link-item"><div class="favicon claude"></div>Claude</div>
+        <div class="link-item"><div class="favicon excalidraw"></div>Excalidraw</div>
+        <div class="link-item"><div class="favicon notion"></div>Notion</div>
+        <div class="link-item"><div class="favicon linear"></div>Linear</div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="group-header">
+        <div class="group-name">阅读</div>
+        <div class="group-actions"><span>+</span><span>→</span><span>🗑</span></div>
+      </div>
+      <div class="link-list">
+        <div class="link-item"><div class="favicon hn"></div>Hacker News</div>
+        <div class="link-item"><div class="favicon medium"></div>Medium</div>
+        <div class="link-item"><div class="favicon pocket"></div>Pocket</div>
+        <div class="link-item"><div class="favicon"></div>少数派</div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; bottom: 32px; left: 0; right: 0; text-align: center; font-size: 14px; color: #86909c;">
+    <span style="background: #fff; padding: 8px 16px; border-radius: 999px; border: 1px solid #f2f3f5;">
+      💡 选中分组后 <strong style="color:#165dff;">Cmd + V</strong> 粘贴 URL，自动添加
+    </span>
+  </div>
+</div>
+</body>
+</html>

@@ -2,3 +2,12 @@
 .claude/
 node_modules/
 .idea/
+.vscode/
+*.swp
+
+# 构建产物
+dist/
+*.zip
+
+# 营销素材渲染产物（保留 HTML 源文件，PNG 是派生物，需要时用 chrome headless 重新渲染）
+marketing/*.png
